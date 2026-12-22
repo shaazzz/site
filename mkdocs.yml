@@ -37,6 +37,7 @@ nav:
   - شازززگاید: https://guide.shaazzz.ir/
   - کتاب گراف: https://gtoi.shaazzz.ir/
   - last-years.md
+  - results.md
   - archive.md
 
 extra_css:
@@ -65,6 +66,8 @@ markdown_extensions:
   - admonition
   - pymdownx.details
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
   - attr_list
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji

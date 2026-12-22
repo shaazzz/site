@@ -1,0 +1,6 @@
+{% extends "main.html" %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'javascripts/results.js' | url }}" data-worker="https://shaazzz-bot.bb-bahamin.workers.dev"></script>
+{% endblock %}
