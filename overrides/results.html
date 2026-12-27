@@ -2,5 +2,5 @@
 
 {% block scripts %}
   {{ super() }}
-  <script src="{{ 'javascripts/results.js' | url }}" data-worker="https://shaazzz-bot.bb-bahamin.workers.dev"></script>
+  <script src="{{ 'javascripts/results.js' | url }}" data-worker="{{ config.extra.results_worker }}" data-root="{{ 'results/' | url }}"></script>
 {% endblock %}

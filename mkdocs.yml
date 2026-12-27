@@ -37,7 +37,7 @@ nav:
   - شازززگاید: https://guide.shaazzz.ir/
   - کتاب گراف: https://gtoi.shaazzz.ir/
   - last-years.md
-  - results.md
+  - نتایج المپیاد: results/index.md
   - archive.md
 
 extra_css:
@@ -47,6 +47,7 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 extra:
+  results_worker: https://shaazzz-bot.bb-bahamin.workers.dev
   social:
     - icon: material/web
       link: https://shaazzz.ir

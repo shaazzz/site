@@ -47,7 +47,7 @@ span.twemoji {
   }
 }
 .results-form,
-.results-medal {
+.results-row {
   display: flex;
   flex-wrap: wrap;
   gap: .4rem;
@@ -68,7 +68,7 @@ span.twemoji {
   outline: none;
 }
 .md-typeset .results-form .md-button,
-.md-typeset .results-medal .md-button,
+.md-typeset .results-row .md-button,
 .md-typeset button.md-button {
   font-family: inherit;
   font-size: inherit;
@@ -94,6 +94,38 @@ span.twemoji {
 }
 .md-typeset .results-field .results-input {
   flex: none;
+}
+.results-row {
+  margin: .4rem 0;
+}
+.md-typeset .results-row .results-kind {
+  flex: 0 1 8rem;
+}
+.md-typeset .results-row .results-short {
+  flex: 0 1 6.5rem;
+}
+.md-typeset .results-section {
+  margin: 1.2em 0;
+  padding: .2rem 1rem .4rem;
+  border: .05rem solid var(--md-typeset-table-color);
+  border-radius: .2rem;
+}
+.md-typeset .results-section legend {
+  padding: 0 .4rem;
+  font-weight: 700;
+}
+.md-typeset .results-section > p {
+  margin: .6em 0;
+}
+.results-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+}
+#results-app h2 {
+  margin: 1.6em 0 .6em;
+  font-size: 1.1em;
+  font-weight: 700;
 }
 .md-typeset .results-hint {
   color: var(--md-default-fg-color--light);
