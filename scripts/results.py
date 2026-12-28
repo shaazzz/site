@@ -222,14 +222,17 @@ def years_html(records, competition):
         for year in years) + '</div>'
 
 
+TAB_IDS = ['search', 'national', 'ioi']
+
+
 def index_page(records):
     tabs = [('جستجو', SEARCH_FORM), ('ملی', years_html(records, 'national')), ('جهانی', years_html(records, 'ioi'))]
     count = range(1, len(tabs) + 1)
     body = (
         f'<div class="tabbed-set tabbed-alternate" data-tabs="1:{len(tabs)}">'
-        + ''.join(f'<input id="__tabbed_1_{index}" name="__tabbed_1" type="radio"{" checked" if index == 1 else ""}>' for index in count)
+        + ''.join(f'<input id="{TAB_IDS[index - 1]}" name="__tabbed_1" type="radio"{" checked" if index == 1 else ""}>' for index in count)
         + '<div class="tabbed-labels">'
-        + ''.join(f'<label for="__tabbed_1_{index}">{tabs[index - 1][0]}</label>' for index in count)
+        + ''.join(f'<label for="{TAB_IDS[index - 1]}">{tabs[index - 1][0]}</label>' for index in count)
         + '</div><div class="tabbed-content">'
         + ''.join(f'<div class="tabbed-block">{content}</div>' for _, content in tabs) + '</div></div>')
     return (
@@ -240,7 +243,7 @@ def index_page(records):
 
 
 def back_link(tab, text):
-    return f'<p><a href="../../#__tabbed_1_{tab}">{text}</a></p>'
+    return f'<p><a href="../../#{tab}">{text}</a></p>'
 
 
 def national_page(records, year):
@@ -249,7 +252,7 @@ def national_page(records, year):
     return page(title, (
         f'<h1>{title}</h1>'
         f'<p class="results-summary"><strong>مدال‌ها:</strong> {medal_counts(data["counts"])}</p>'
-        + people_table(data['people'], '../../') + back_link(2, 'بازگشت به سال‌ها')))
+        + people_table(data['people'], '../../') + back_link('national', 'بازگشت به سال‌ها')))
 
 
 def ioi_page(records, year):
@@ -268,7 +271,7 @@ def ioi_page(records, year):
     if data.get('note'):
         items.append(('یادداشت', esc(fa(data['note']))))
     return page(title, f'<h1>{title}</h1>' + people_table(data['people'], '../../') + facts(items)
-                + back_link(3, 'بازگشت به سال‌ها'))
+                + back_link('ioi', 'بازگشت به سال‌ها'))
 
 
 def person_page(records, name):
@@ -296,7 +299,7 @@ def person_page(records, name):
     body += (
         f'<p><a class="md-button" href="../../edit/?name={esc(quote(name))}" data-results-profile '
         f'data-extra="{esc(json.dumps(extra, ensure_ascii=False))}">ویرایش اطلاعات</a></p>'
-        + back_link(1, 'جستجوی فرد دیگر'))
+        + back_link('search', 'جستجوی فرد دیگر'))
     return page(name, body)
 
 
