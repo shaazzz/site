@@ -9,7 +9,7 @@
   var MAX_ITEMS = 10;
   var EXTRA_FIELDS = {
     highschool: "دبیرستان",
-    university: "دانشگاه",
+    university: "رشته و دانشگاه",
     note: "یادداشت",
     codeforces: "Codeforces",
     atcoder: "AtCoder",

@@ -16,7 +16,7 @@ CATEGORIES = ['gold', 'silver', 'bronze', 'honorable_mention']
 # Columns of person_extra.csv, in file order.
 EXTRA_FIELDS = {
     'highschool': 'دبیرستان',
-    'university': 'دانشگاه',
+    'university': 'رشته و دانشگاه',
     'codeforces': 'Codeforces',
     'linkedin': 'لینکدین',
     'note': 'یادداشت',
@@ -41,6 +41,7 @@ LIST_FIELDS = {
     'telegram': 'https://t.me/',
     'blog': '',
 }
+NAMED_LINK_FIELDS = ['quera']
 SECTIONS = [
     ('اطلاعات', ['highschool', 'university', 'note']),
     ('حساب‌های جاج', ['codeforces', 'atcoder', 'quera', 'leetcode', 'codechef']),
@@ -189,25 +190,33 @@ def people_table(people, root):
         for name, medal in people])
 
 
-def field_value(field, value):
+def field_value(field, value, name):
     if field in LIST_FIELDS:
         base = LIST_FIELDS[field]
         return '<span class="results-links">' + ''.join(
-            outer_link(base + quote(item, safe='') if base else item, item if base else short_url(item))
-            for item in value) + '</span>'
+            outer_link(base + quote(item, safe='') if base else item, link_text(field, item, index, name),
+                       'rtl' if field in NAMED_LINK_FIELDS else 'ltr')
+            for index, item in enumerate(value)) + '</span>'
     if field == 'linkedin' and re.fullmatch(r'https?://\S+', value, re.I):
         return outer_link(value, short_url(value))
     return esc(fa(value))
+
+
+def link_text(field, item, index, name):
+    # a Quera handle is an opaque id, so the link shows the person's name instead
+    if field in NAMED_LINK_FIELDS:
+        return name + (fa(f' ({index + 1})') if index else '')
+    return item if LIST_FIELDS[field] else short_url(item)
 
 
 def short_url(url):
     return re.sub(r'^https?://(www\.)?', '', url, flags=re.I).rstrip('/')
 
 
-def outer_link(url, text):
+def outer_link(url, text, direction='ltr'):
     if not re.fullmatch(r'https?://\S+', url, re.I):
-        return f'<span dir="ltr">{esc(text)}</span>'
-    return f'<a href="{esc(url)}" target="_blank" rel="noopener" dir="ltr">{esc(text)}</a>'
+        return f'<span dir="{direction}">{esc(text)}</span>'
+    return f'<a href="{esc(url)}" target="_blank" rel="noopener" dir="{direction}">{esc(text)}</a>'
 
 
 def page(title, body):
@@ -293,7 +302,7 @@ def person_page(records, name):
     if rows:
         body += '<h2>نتایج</h2>' + table(['سال', 'مسابقه', 'مدال'] + (['رتبه'] if ranked else []), rows)
     for title, fields in SECTIONS:
-        items = [(EXTRA_FIELDS[field], field_value(field, extra[field])) for field in fields if extra[field]]
+        items = [(EXTRA_FIELDS[field], field_value(field, extra[field], name)) for field in fields if extra[field]]
         if items:
             body += f'<h2>{title}</h2>' + facts(items)
     body += (
