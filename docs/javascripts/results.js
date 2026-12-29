@@ -287,6 +287,17 @@
       : field === "linkedin" ? "https://linkedin.com/in/username" : "https://example.com";
   }
 
+  // a result the person already has: it can only be removed
+  function existingMedalRow(medal) {
+    var row = document.createElement("div");
+    row.className = "results-row results-existing";
+    row.setAttribute("data-medal", JSON.stringify(medal));
+    var text = "سال " + medal[0] + " | " + medal[2] + " | " + MEDAL_TEXTS[medal[1]] + (medal[3] ? " | رتبه " + medal[3] : "");
+    row.innerHTML = '<input class="results-input" type="text" readonly aria-label="نتیجهٔ ثبت‌شده" value="' + esc(text) + '">'
+      + '<button class="md-button" type="button" data-results-remove aria-label="حذف">حذف</button>';
+    return row;
+  }
+
   function medalRow() {
     var row = document.createElement("div");
     row.className = "results-row results-medal";
@@ -318,7 +329,7 @@
     html += "</fieldset>"
       + sectionHtml("judges", GROUPS.judges.title, "نام کاربری یا نشانی صفحهٔ حساب را وارد کنید.", GROUPS.judges.add)
       + sectionHtml("links", GROUPS.links.title, "برای گیت‌هاب و کانال تلگرام نام کاربری کافی است؛ برای بقیه نشانی کامل را وارد کنید.", GROUPS.links.add)
-      + sectionHtml("medals", "نتیجهٔ جدید در مسابقات دیگر", "مثل APIO، ICPC یا المپیادهای دیگر. رتبه اختیاری است.", "افزودن نتیجه")
+      + sectionHtml("medals", "نتایج مسابقات دیگر", "مثل APIO، ICPC یا المپیادهای دیگر. رتبه اختیاری است. نتایج INOI و IOI قابل ویرایش نیستند.", "افزودن نتیجه")
       + '<datalist id="results-competitions">' + COMPETITIONS.map(function (item) { return '<option value="' + item + '">'; }).join("") + "</datalist>"
       + '<fieldset class="results-section"><legend>ارسال</legend>'
       + '<label class="results-field"><span>آیدی تلگرام (اختیاری)</span>'
@@ -334,6 +345,8 @@
   }
 
   function fillRows(slot) {
+    var medals = slot.querySelector('[data-results-rows="medals"]');
+    editing.medals.forEach(function (medal) { medals.appendChild(existingMedalRow(medal)); });
     Object.keys(GROUPS).forEach(function (group) {
       var rows = slot.querySelector('[data-results-rows="' + group + '"]');
       GROUPS[group].fields.forEach(function (field) {
@@ -386,8 +399,15 @@
       else if (rank && !/^[1-9][0-9]{0,3}$/.test(rank)) error = "رتبه باید عدد باشد.";
       medals.push(rank ? [year, index, title, rank] : [year, index, title]);
     });
-    if (!error && !Object.keys(changes).length && !medals.length) error = "هنوز تغییری نداده‌اید.";
-    return { name: name, changes: changes, medals: medals, error: error };
+    var kept = [].map.call(form.querySelectorAll(".results-existing"), function (row) { return row.getAttribute("data-medal"); });
+    var removals = editing.medals.filter(function (medal) {
+      var index = kept.indexOf(JSON.stringify(medal));
+      if (index === -1) return true;
+      kept.splice(index, 1);
+      return false;
+    });
+    if (!error && !Object.keys(changes).length && !medals.length && !removals.length) error = "هنوز تغییری نداده‌اید.";
+    return { name: name, changes: changes, medals: medals, removals: removals, error: error };
   }
 
   function submitEdit(form) {
@@ -399,7 +419,7 @@
     fetch(WORKER_URL + "/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: edit.name, changes: edit.changes, medals: edit.medals, telegram: singleLine(form.elements.telegram.value) })
+      body: JSON.stringify({ name: edit.name, changes: edit.changes, medals: edit.medals, removals: edit.removals, telegram: singleLine(form.elements.telegram.value) })
     }).then(function (response) {
       return response.json().catch(function () { return { ok: false }; });
     }).then(function (result) {
@@ -423,7 +443,7 @@
       return response.text();
     }).then(function (text) {
       var profile = new DOMParser().parseFromString(text, "text/html").querySelector("[data-results-profile]");
-      editing = { extra: JSON.parse(profile.getAttribute("data-extra")) };
+      editing = { extra: JSON.parse(profile.getAttribute("data-extra")), medals: JSON.parse(profile.getAttribute("data-medals") || "[]") };
       editPage.innerHTML = editHtml(editName);
       fillRows(editPage);
       document.title = "ویرایش اطلاعات «" + editName + "» - " + document.title.split(" - ").pop();

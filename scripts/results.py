@@ -307,7 +307,8 @@ def person_page(records, name):
             body += f'<h2>{title}</h2>' + facts(items)
     body += (
         f'<p><a class="md-button" href="../../edit/?name={esc(quote(name))}" data-results-profile '
-        f'data-extra="{esc(json.dumps(extra, ensure_ascii=False))}">ویرایش اطلاعات</a></p>'
+        f'data-extra="{esc(json.dumps(extra, ensure_ascii=False))}" '
+        f'data-medals="{esc(json.dumps([[year, medal, title] + ([rank] if rank else []) for year, medal, title, rank in data["extra_medals"]], ensure_ascii=False))}">ویرایش اطلاعات</a></p>'
         + back_link('search', 'جستجوی فرد دیگر'))
     return page(name, body)
 
